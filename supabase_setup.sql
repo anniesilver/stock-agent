@@ -4,7 +4,7 @@ create table if not exists trades (
   id         uuid primary key default gen_random_uuid(),
   user_id    uuid references auth.users(id) on delete cascade not null,
   ticker     text not null,
-  action     text check (action in ('buy', 'sell')) not null,
+  action     text check (action in ('buy', 'sell', 'deposit', 'withdrawal')) not null,
   quantity   numeric not null check (quantity > 0),
   price      numeric not null check (price > 0),
   fee        numeric not null default 0 check (fee >= 0),

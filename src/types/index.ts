@@ -1,4 +1,4 @@
-export type TradeAction = 'buy' | 'sell';
+export type TradeAction = 'buy' | 'sell' | 'deposit' | 'withdrawal';
 
 export interface Trade {
   id: string;
@@ -35,8 +35,12 @@ export interface Holding {
 }
 
 export interface PortfolioStats {
-  total_cost: number;
-  total_value: number;
-  total_gain_loss: number;
-  total_roi: number;
+  cash_balance: number;
+  holdings_value: number;  // market value of open positions
+  total_value: number;     // holdings_value + cash_balance
+  total_cost: number;      // cost basis of open positions
+  unrealized_pnl: number;  // gain/loss on open positions
+  realized_pnl: number;    // gain/loss from fully/partially closed positions
+  total_gain_loss: number; // unrealized + realized
+  total_roi: number;       // total_gain_loss / total_ever_invested × 100
 }
