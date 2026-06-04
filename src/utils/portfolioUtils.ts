@@ -14,9 +14,15 @@ export function computeHoldings(trades: Trade[]): Holding[] {
   const lastPriceMap: Record<string, number> = {};
 
   for (const trade of sorted) {
+    const t = trade.ticker.toUpperCase();
+
+    if (trade.action === 'price_update') {
+      lastPriceMap[t] = trade.price;
+      continue;
+    }
+
     if (trade.action !== 'buy' && trade.action !== 'sell') continue;
 
-    const t = trade.ticker.toUpperCase();
     lastPriceMap[t] = trade.price;
 
     if (trade.action === 'buy') {

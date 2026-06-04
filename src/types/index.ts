@@ -1,4 +1,4 @@
-export type TradeAction = 'buy' | 'sell' | 'deposit' | 'withdrawal';
+export type TradeAction = 'buy' | 'sell' | 'deposit' | 'withdrawal' | 'price_update';
 
 export interface Trade {
   id: string;
