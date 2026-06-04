@@ -8,10 +8,19 @@ interface Props {
   trade: Trade;
 }
 
+const BADGE: Record<string, { bg: string; fg: string; label: string }> = {
+  buy:          { bg: '#dcfce7', fg: '#16a34a', label: 'BUY' },
+  sell:         { bg: '#fee2e2', fg: '#dc2626', label: 'SELL' },
+  deposit:      { bg: '#dbeafe', fg: '#2563eb', label: 'DEPOSIT' },
+  withdrawal:   { bg: '#fef3c7', fg: '#d97706', label: 'WITHDRAW' },
+  price_update: { bg: '#f3f4f6', fg: '#6b7280', label: 'PRICE' },
+};
+
 export function TradeCard({ trade }: Props) {
   const remove = useTradeStore((s) => s.remove);
-  const isBuy = trade.action === 'buy';
-  const total = trade.quantity * trade.price;
+  const badge = BADGE[trade.action] ?? BADGE.buy;
+  const isPriceUpdate = trade.action === 'price_update';
+  const isCash = trade.action === 'deposit' || trade.action === 'withdrawal';
 
   const handleDelete = () => {
     Alert.alert('Delete Trade', 'Remove this trade from your history?', [
@@ -23,10 +32,8 @@ export function TradeCard({ trade }: Props) {
   return (
     <View style={styles.card}>
       <View style={styles.header}>
-        <View style={[styles.badge, { backgroundColor: isBuy ? '#dcfce7' : '#fee2e2' }]}>
-          <Text style={[styles.badgeText, { color: isBuy ? '#16a34a' : '#dc2626' }]}>
-            {trade.action.toUpperCase()}
-          </Text>
+        <View style={[styles.badge, { backgroundColor: badge.bg }]}>
+          <Text style={[styles.badgeText, { color: badge.fg }]}>{badge.label}</Text>
         </View>
         <Text style={styles.ticker}>{trade.ticker.toUpperCase()}</Text>
         <Text style={styles.date}>{formatDate(trade.traded_at)}</Text>
@@ -35,10 +42,18 @@ export function TradeCard({ trade }: Props) {
         </TouchableOpacity>
       </View>
       <View style={styles.body}>
-        <Text style={styles.detail}>
-          {formatShares(trade.quantity)} shares @ {formatCurrency(trade.price)}
-        </Text>
-        <Text style={styles.total}>{formatCurrency(total)}</Text>
+        {isPriceUpdate ? (
+          <Text style={styles.detail}>Price set to {formatCurrency(trade.price)}</Text>
+        ) : isCash ? (
+          <Text style={styles.detail}>{formatCurrency(trade.price)}</Text>
+        ) : (
+          <Text style={styles.detail}>
+            {formatShares(trade.quantity)} shares @ {formatCurrency(trade.price)}
+          </Text>
+        )}
+        {!isPriceUpdate && !isCash && (
+          <Text style={styles.total}>{formatCurrency(trade.quantity * trade.price)}</Text>
+        )}
       </View>
       {trade.fee > 0 && (
         <Text style={styles.fee}>Fee: {formatCurrency(trade.fee)}</Text>
